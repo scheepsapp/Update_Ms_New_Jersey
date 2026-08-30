@@ -575,36 +575,50 @@ async function exportTrip(index) {
         btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Bezig...';
         btn.disabled = true;
 
-        try {
-            const pdfBase64 = doc.output('datauristring').split(',')[1];
-            const scriptURL = 'https://script.google.com/macros/s/AKfycbzBSo5IuiqZcqa_u5Yv8M5mG9HEIDJynw4DyLNDVvmfdtZkgelw4znu8quUvji8Ph3mWw/exec'; 
+     try {
+        // Zorg dat de knop aangeeft dat er iets gebeurt
+        btn.innerHTML = 'Verzenden...';
+        btn.disabled = true;
 
-            await fetch(scriptURL, {
-                method: 'POST',
-                mode: 'no-cors',
-                body: JSON.stringify({
-                    pdfBase64: pdfBase64,
-                    fileName: `Duisburg_${r.code}.pdf`,
-                    shipName: s.name,
-                    tripCode: r.code
-                })
-            });
+        const pdfBase64 = doc.output('datauristring').split(',')[1];
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbzcODFpTl6qSK2nPtULJCSX8B-zijXn19VTJEPLsIWx6-93RWUKl3kan71q03fFfRHW/exec // Plak hier je Web App URL
 
+        const response = await fetch(scriptURL, {
+            method: 'POST',
+            // GEEN mode: 'no-cors' meer! Hierdoor kan de browser netjes antwoorden ontvangen.
+            headers: {
+                'Content-Type': 'text/plain;charset=utf-8' // Voorkomt preflight CORS-problemen bij Google Apps Script
+            },
+            body: JSON.stringify({
+                pdfBase64: pdfBase64,
+                fileName: `Mannheim_${r.code}.pdf`,
+                shipName: s.name,
+                tripCode: r.code
+            })
+        });
+
+        const result = await response.json();
+
+        if (result.status === 'success') {
             reizen[index].sent = true;
             localStorage.setItem('du_reizen_v400', JSON.stringify(reizen));
             renderReizen();
-            alert('Formulier succesvol verstuurd!');
+            alert('Formulier succesvol verstuurd per e-mail!');
             closeModal('pdf-modal');
-        } catch (error) {
-            console.error(error);
-            alert('Er ging iets mis bij het verzenden.');
-        } finally {
-            btn.innerHTML = originalText;
-            btn.disabled = false;
+        } else {
+            throw new Error(result.message || 'Onbekende fout vanuit Apps Script');
         }
-    };
 
-    openModal('pdf-modal');
+    } catch (error) {
+        console.error('Fout bij verzenden:', error);
+        alert('Er ging iets mis bij het verzenden: ' + error.message);
+    } finally {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+    }
+};
+
+openModal('pdf-modal');
 }
 
 function openEditTime(i, t) {
