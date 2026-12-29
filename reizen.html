@@ -601,7 +601,7 @@ function maakPDF() {
     // ================= PAGINA 1: REIZEN OVERZICHT =================
     tekenLayout(doc);
 
-    try { doc.addImage(logoImg, 'PNG', 15, 12, 65, 25); } catch(e) {}
+    try { doc.addImage(logoImg, 'JPEG', 15, 12, 60, 39); } catch(e) {}
 
     doc.setTextColor(15, 23, 42);
     doc.setFont("helvetica", "bold");
